@@ -56,13 +56,12 @@
 #define HYPEReturn &tb LS(LC(LA(LGUI))) RETURN
 #define MehSpace   &tb LS(LC(LALT)) SPACE
 
-// Boards with an outer row-3 key put COMMA there, so the middle of row 3 can be
-// a plain period. Boards without it need both on one key, hence the morph.
-#ifdef HAS_OUTER_R3
-  #define KEY_DOT &kp PERIOD
-#else
-  #define KEY_DOT &comma_morph
-#endif
+// The middle of row 3 is comma, and Shift makes it a period, on every board.
+// Boards with an outer row-3 key used to make it a plain period and put the
+// comma outside, so the same key meant different things on different boards
+// (2026-12-11). Those boards keep a comma on the outer key as well, so the
+// old reach still works; HAS_OUTER_R3 no longer changes anything here.
+#define KEY_DOT &comma_morph
 
 // Copy, paste and zoom are Command on a Mac and Ctrl everywhere else. The
 // totem is the Mac keyboard; the rest are used on Linux and Windows. Note
@@ -253,6 +252,54 @@
             flavor = "tap-preferred";
         };
 
+        // The home-row layer keys: NAV on S and H, RAISE on N and I (F, J,
+        // A and ; on QWERTY). They used to be plain &lt, which decides only by
+        // the clock -- 200 ms -- so a fast arrow typed a letter and lingering
+        // mid-word switched layer.
+        //
+        // NAV works like the home-row mods beside it: a key on the OTHER hand
+        // makes it NAV at once, a same-hand roll ("st") never does, and within
+        // 150 ms of other typing it is always the letter. Same-hand NAV keys
+        // fall back to the clock, kept at 200 ms so nothing gets slower.
+        ltn_l: ltn_l {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "NAV (left)";
+            #binding-cells = <2>;
+            bindings = <&mo>, <&kp>;
+            tapping-term-ms = <200>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <150>;
+            flavor = "balanced";
+            hold-trigger-on-release;
+            hold-trigger-key-positions = <KEYS_R>;
+        };
+
+        ltn_r: ltn_r {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "NAV (right)";
+            #binding-cells = <2>;
+            bindings = <&mo>, <&kp>;
+            tapping-term-ms = <200>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <150>;
+            flavor = "balanced";
+            hold-trigger-on-release;
+            hold-trigger-key-positions = <KEYS_L>;
+        };
+
+        // RAISE keeps the clock, because its - = _ + sit on the same hand as
+        // N: an other-hand rule would make those wait. It only gains the
+        // mid-typing guard, so lingering on N or I in a word stays a letter.
+        ltr: ltr {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "RAISE";
+            #binding-cells = <2>;
+            bindings = <&mo>, <&kp>;
+            tapping-term-ms = <200>;
+            require-prior-idle-ms = <150>;
+            flavor = "tap-preferred";
+        };
+
         shift_cw: shift_cw {
             compatible = "zmk,behavior-hold-tap";
             display-name = "Shift / Caps Word";
@@ -280,8 +327,8 @@
 #define L_BASE LAYOUT(                                                        \
     &kp B,       &kp L,            &kp D,        &HML LGUI W,  &kp Z,             \
     &kp SQT,     &HMR LGUI F,      &kp O,        &kp U,        &kp J,             \
-    &lt RAISE N,   &HML LCTRL R,   &HML LALT T,  &lt NAV S,    &kp G,             \
-    &kp Y,       &lt NAV H,        &HMR LALT A,  &HMR LCTRL E, &lt RAISE I,       \
+    &ltr RAISE N,  &HML LCTRL R,   &HML LALT T,  &ltn_l NAV S,   &kp G,             \
+    &kp Y,       &ltn_r NAV H,     &HMR LALT A,  &HMR LCTRL E, &ltr RAISE I,      \
     &kp Q,       &kp X,            &kp M,        &kp C,        &kp V,             \
     &kp K,       slashP,           KEY_DOT,      &kp MINUS,    &kp SLASH,         \
     &mo LOWER,   &ltl LOWER BSPC,  &shift_cw LSHFT 0, HYPEReturn,   MehSpace, &mo RAISE, \
@@ -313,7 +360,7 @@
 #define L_NAV LAYOUT(                                                         \
     &bt_hold BT_CLR_CMD 0, &kp LC(TAB), &kp DEL,  &kp C_MUTE,   &bt BT_NXT,        \
     &trans,      &kp CMD(C),    ___,          &kp CMD(V),    &bt_hold BT_CLR_CMD 0, \
-    &kp ESC,     &kp TAB,      ___,          &kp C_VOL_UP, ___,               \
+    &kp ESC,     &kp LCTRL,    &kp LALT,     &kp C_VOL_UP, ___,               \
     &kp LEFT,    &kp DOWN,     &kp UP,       &kp RIGHT,     &kp CMD(EQUAL),     \
     ___,         ___,          ___,          &kp C_VOL_DN, ___,               \
     ___,         &kp PG_DN,    &kp CAPS,     &kp PG_UP,    &kp CMD(MINUS),     \
@@ -362,8 +409,8 @@
 #define L_QWERTY LAYOUT(                                                      \
     &kp Q,       &kp W,        &kp E,        &HML LGUI R,  &kp T,             \
     &kp Y,       &HMR LGUI U,  &kp I,        &kp O,        &kp P,             \
-    &lt RAISE A, &HML LCTRL S, &HML LALT D,  &lt NAV F,    &kp G,             \
-    &kp H,       &lt NAV J,    &HMR LALT K,  &HMR LCTRL L, &lt RAISE SEMI,    \
+    &ltr RAISE A, &HML LCTRL S, &HML LALT D, &ltn_l NAV F,   &kp G,             \
+    &kp H,       &ltn_r NAV J, &HMR LALT K,  &HMR LCTRL L, &ltr RAISE SEMI,   \
     &kp Z,       &kp X,        &kp C,        &kp V,        &kp B,             \
     &kp N,       &kp M,        &kp COMMA,    &kp PERIOD,   &kp SLASH,         \
     &mo LOWER,   &kp BSPC,     &shift_cw LSHFT 0, HYPEReturn,   MehSpace,          \
