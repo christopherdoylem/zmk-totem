@@ -239,6 +239,11 @@
         // clear key there must not fire on a brush: a tap does nothing, and
         // only holding for half a second clears. Tap-preferred, so pressing
         // other keys meanwhile never makes it fire early.
+        //
+        // Write it as &bt_hold BT_CLR_CMD 0, not &bt_hold BT_CLR 0: BT_CLR is
+        // already two values (the command and a 0), so it would be one value
+        // too many and shift every later key on the layer. That broke every
+        // build once (2026-12-11).
         bt_hold: bt_hold {
             compatible = "zmk,behavior-hold-tap";
             display-name = "Hold to clear Bluetooth";
@@ -306,8 +311,8 @@
     ___,         &kp GRAVE,    ___,          ___,          ___,      ___)
 
 #define L_NAV LAYOUT(                                                         \
-    &bt_hold BT_CLR 0, &kp LC(TAB), &kp DEL,  &kp C_MUTE,   &bt BT_NXT,        \
-    &trans,      &kp CMD(C),    ___,          &kp CMD(V),    &bt_hold BT_CLR 0, \
+    &bt_hold BT_CLR_CMD 0, &kp LC(TAB), &kp DEL,  &kp C_MUTE,   &bt BT_NXT,        \
+    &trans,      &kp CMD(C),    ___,          &kp CMD(V),    &bt_hold BT_CLR_CMD 0, \
     &kp ESC,     &kp TAB,      ___,          &kp C_VOL_UP, ___,               \
     &kp LEFT,    &kp DOWN,     &kp UP,       &kp RIGHT,     &kp CMD(EQUAL),     \
     ___,         ___,          ___,          &kp C_VOL_DN, ___,               \
