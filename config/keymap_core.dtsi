@@ -144,8 +144,8 @@
 
         // Editing combos -- wanted everywhere except GAMING.
         ctrl_backspace    { timeout-ms = <40>; bindings = <DEL_WORD>;              key-positions = <POS_R12 POS_R13 POS_R14>; layers = <BASE RAISE NAV>; };
-        combo_escape      { timeout-ms = <40>; bindings = <&kp ESCAPE>;            key-positions = <POS_L2 POS_L3>;           layers = <BASE LOWER RAISE NAV>; };
-        combo_tab         { timeout-ms = <40>; bindings = <&kp TAB>;               key-positions = <POS_L3 POS_L4>;           layers = <BASE LOWER RAISE NAV>; };
+        combo_escape      { timeout-ms = <40>; bindings = <&kp ESCAPE>;            key-positions = <POS_L2 POS_L3>;           layers = <BASE LOWER RAISE NAV>; require-prior-idle-ms = <150>; };
+        combo_tab         { timeout-ms = <40>; bindings = <&kp TAB>;               key-positions = <POS_L3 POS_L4>;           layers = <BASE LOWER RAISE NAV>; require-prior-idle-ms = <150>; };
         // Cut, copy and paste on the left hand, so they still work with the
         // mouse in your right. Base layer only: these keys are symbols on
         // LOWER and RAISE, and Z X C on GAMING, where pressing two together is
@@ -230,6 +230,33 @@
             flavor = "balanced";
         };
 
+        // The thumb shift. Held, it is Shift exactly as before: hold-preferred
+        // means pressing any other key while it is down makes it Shift at
+        // once, so ordinary capitals never wait. Tapped on its own -- which
+        // used to do nothing -- it turns on Caps Word: the next word comes out
+        // in capitals (HTTP, MAX_SIZE) and Space or punctuation turns it off.
+        // Bluetooth clear that has to be held. NAV is used all day, so a
+        // clear key there must not fire on a brush: a tap does nothing, and
+        // only holding for half a second clears. Tap-preferred, so pressing
+        // other keys meanwhile never makes it fire early.
+        bt_hold: bt_hold {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "Hold to clear Bluetooth";
+            #binding-cells = <2>;
+            bindings = <&bt>, <&none>;
+            tapping-term-ms = <500>;
+            flavor = "tap-preferred";
+        };
+
+        shift_cw: shift_cw {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "Shift / Caps Word";
+            #binding-cells = <2>;
+            bindings = <&kp>, <&caps_word>;
+            tapping-term-ms = <200>;
+            flavor = "hold-preferred";
+        };
+
 #ifdef HAS_GAMING
         GamRT: GamRT { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
                        bindings = <&kp R>, <&kp T>; mods = <(MOD_LSFT | MOD_RSFT)>; };
@@ -252,7 +279,7 @@
     &kp Y,       &lt NAV H,        &HMR LALT A,  &HMR LCTRL E, &lt RAISE I,       \
     &kp Q,       &kp X,            &kp M,        &kp C,        &kp V,             \
     &kp K,       slashP,           KEY_DOT,      &kp MINUS,    &kp SLASH,         \
-    &mo LOWER,   &ltl LOWER BSPC,  &kp LSHFT,    HYPEReturn,   MehSpace, &mo RAISE, \
+    &mo LOWER,   &ltl LOWER BSPC,  &shift_cw LSHFT 0, HYPEReturn,   MehSpace, &mo RAISE, \
     XXX,         XXX,              &kp TAB,      &kp ESC,                         \
     KEY_GAME,    &kp COMMA,        &kp C_MUTE,   &kp C_PP,     &none,    &none)
 
@@ -262,7 +289,7 @@
     &kp ESC,     &kp DLLR,     &kp PRCNT,    &kp CARET,    ___,               \
     ___,         &kp N4,       &kp N5,       &kp N6,       ___,               \
     ___,         &kp EXCL,     &kp AT,       &kp HASH,     ___,               \
-    ___,         &kp N1,       &kp N2,       &kp N3,       ___,               \
+    ___,         &kp N1,       &kp N2,       &kp N3,       &kp DOT,           \
     ___,         ___,          ___,          ___,          ___,      ___,     \
     ___,         ___,          ___,          ___,                             \
     ___,         ___,          ___,          ___,          ___,      ___)
@@ -279,11 +306,11 @@
     ___,         &kp GRAVE,    ___,          ___,          ___,      ___)
 
 #define L_NAV LAYOUT(                                                         \
-    ___,         &kp LC(TAB),  &kp DEL,      &kp C_MUTE,   &bt BT_NXT,        \
-    &trans,      &kp CMD(C),    ___,          &kp CMD(V),    ___,               \
+    &bt_hold BT_CLR 0, &kp LC(TAB), &kp DEL,  &kp C_MUTE,   &bt BT_NXT,        \
+    &trans,      &kp CMD(C),    ___,          &kp CMD(V),    &bt_hold BT_CLR 0, \
     &kp ESC,     &kp TAB,      ___,          &kp C_VOL_UP, ___,               \
     &kp LEFT,    &kp DOWN,     &kp UP,       &kp RIGHT,     &kp CMD(EQUAL),     \
-    ___,         ___,          ___,          &kp C_VOL_DN, &bt BT_CLR_ALL,    \
+    ___,         ___,          ___,          &kp C_VOL_DN, ___,               \
     ___,         &kp PG_DN,    &kp CAPS,     &kp PG_UP,    &kp CMD(MINUS),     \
     ___,         ___,          ___,          ___,          ___,      ___,     \
     ___,         ___,          ___,          ___,                             \
@@ -302,7 +329,7 @@
 #define L_SYS LAYOUT(                                                         \
     &bt BT_SEL 0, &bt BT_SEL 1, &bt BT_SEL 2, &bt BT_SEL 3, &bt BT_CLR,       \
     XXX,          XXX,          XXX,          XXX,          XXX,              \
-    XXX,          XXX,          XXX,          XXX,          XXX,              \
+    XXX,          XXX,          XXX,          XXX,          &bt BT_CLR_ALL,   \
     XXX,          XXX,          XXX,          XXX,          XXX,              \
     &bootloader,  &sys_reset,   XXX,          &out OUT_TOG, XXX,              \
     XXX,          XXX,          XXX,          XXX,          &bootloader,      \
@@ -334,7 +361,7 @@
     &kp H,       &lt NAV J,    &HMR LALT K,  &HMR LCTRL L, &lt RAISE SEMI,    \
     &kp Z,       &kp X,        &kp C,        &kp V,        &kp B,             \
     &kp N,       &kp M,        &kp COMMA,    &kp PERIOD,   &kp SLASH,         \
-    &mo LOWER,   &kp BSPC,     &kp LSHFT,    HYPEReturn,   MehSpace,          \
+    &mo LOWER,   &kp BSPC,     &shift_cw LSHFT 0, HYPEReturn,   MehSpace,          \
     &mo RAISE,   XXX,          XXX,          &kp TAB,      &kp ESC,           \
     &tog QWERTY, &kp COMMA,    &kp C_MUTE,   &kp C_PP,     &kp LGUI,          \
     &kp RGUI)
