@@ -351,7 +351,7 @@
     &kp F12,     &kp F7,       &kp F8,       &kp F9,       &kp TILDE,         \
     &kp SLASH,   ___,          &kp MINUS,    &kp EQUAL,    ___,               \
     &kp F11,     &kp F4,       &kp F5,       &kp F6,       &kp BSLH,          \
-    ___,         ___,          &kp UNDER,    &kp PLUS,     &kp GRAVE,         \
+    &kp GRAVE,   ___,          &kp UNDER,    &kp PLUS,     ___,               \
     &kp F10,     &kp F1,       &kp F2,       &kp F3,       &kp PIPE,          \
     ___,         ___,          ___,          ___,          ___,      ___,     \
     ___,         ___,          ___,          &none,                           \
