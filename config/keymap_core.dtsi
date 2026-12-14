@@ -56,12 +56,11 @@
 #define HYPEReturn &tb LS(LC(LA(LGUI))) RETURN
 #define MehSpace   &tb LS(LC(LALT)) SPACE
 
-// The middle of row 3 is comma, and Shift makes it a period, on every board.
-// Boards with an outer row-3 key used to make it a plain period and put the
-// comma outside, so the same key meant different things on different boards
-// (2026-12-11). Those boards keep a comma on the outer key as well, so the
-// old reach still works; HAS_OUTER_R3 no longer changes anything here.
-#define KEY_DOT &comma_morph
+// The middle of row 3 is a plain period on every board, and comma has the
+// bottom-right pinky key, where "/" used to be ("/" is on RAISE now).
+// Boards with an outer row-3 key keep a spare comma there too.
+// (2026-12-14; before that this key was comma, Shift for period.)
+#define KEY_DOT &kp PERIOD
 
 // Copy, paste and zoom are Command on a Mac and Ctrl everywhere else. The
 // totem is the Mac keyboard; the rest are used on Linux and Windows. Note
@@ -287,16 +286,17 @@
             hold-trigger-key-positions = <KEYS_L>;
         };
 
-        // RAISE keeps the clock, because its - = _ + sit on the same hand as
-        // N: an other-hand rule would make those wait. It only gains the
-        // mid-typing guard, so lingering on N or I in a word stays a letter.
+        // RAISE keeps the plain clock, because its - = _ + sit on the same
+        // hand as N: an other-hand rule would make those wait. It has no
+        // mid-typing guard either: ZMK counts a tapped Space as typing, so
+        // the guard turned "x = 1" into "x n1" whenever N followed Space
+        // quickly (2026-12-12). Same timing as the stock &lt it replaced.
         ltr: ltr {
             compatible = "zmk,behavior-hold-tap";
             display-name = "RAISE";
             #binding-cells = <2>;
             bindings = <&mo>, <&kp>;
             tapping-term-ms = <200>;
-            require-prior-idle-ms = <150>;
             flavor = "tap-preferred";
         };
 
@@ -330,7 +330,7 @@
     &ltr RAISE N,  &HML LCTRL R,   &HML LALT T,  &ltn_l NAV S,   &kp G,             \
     &kp Y,       &ltn_r NAV H,     &HMR LALT A,  &HMR LCTRL E, &ltr RAISE I,      \
     &kp Q,       &kp X,            &kp M,        &kp C,        &kp V,             \
-    &kp K,       slashP,           KEY_DOT,      &kp MINUS,    &kp SLASH,         \
+    &kp K,       slashP,           KEY_DOT,      &kp MINUS,    &kp COMMA,         \
     &mo LOWER,   &ltl LOWER BSPC,  &shift_cw LSHFT 0, HYPEReturn,   MehSpace, &mo RAISE, \
     XXX,         XXX,              &kp TAB,      &kp ESC,                         \
     KEY_GAME,    &kp COMMA,        &kp C_MUTE,   &kp C_PP,     &none,    &none)
@@ -347,9 +347,9 @@
     ___,         ___,          ___,          ___,          ___,      ___)
 
 #define L_RAISE LAYOUT(                                                       \
-    ___,         ___,          ___,          ___,          ___,               \
+    &kp TILDE,   ___,          ___,          ___,          ___,               \
     &kp F12,     &kp F7,       &kp F8,       &kp F9,       &kp TILDE,         \
-    &kp ESC,     ___,          &kp MINUS,    &kp EQUAL,    &kp TILDE,         \
+    &kp SLASH,   ___,          &kp MINUS,    &kp EQUAL,    ___,               \
     &kp F11,     &kp F4,       &kp F5,       &kp F6,       &kp BSLH,          \
     ___,         ___,          &kp UNDER,    &kp PLUS,     &kp GRAVE,         \
     &kp F10,     &kp F1,       &kp F2,       &kp F3,       &kp PIPE,          \
