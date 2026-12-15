@@ -81,6 +81,17 @@
   #define DEL_WORD &kp LC(BACKSPACE)
 #endif
 
+// Start and end of the line. Home and End do that on Linux and Windows; on a
+// Mac they scroll the whole document instead, and the line is Cmd+Left and
+// Cmd+Right. Whole bindings, like DEL_WORD.
+#ifdef IS_MAC
+  #define LINE_START &kp LG(LEFT)
+  #define LINE_END   &kp LG(RIGHT)
+#else
+  #define LINE_START &kp HOME
+  #define LINE_END   &kp END
+#endif
+
 // What the knobs do. A board with two gets volume on one and page up/down on
 // the other; which knob is which depends on whether the board is mirrored,
 // because on a mirrored board the half the firmware calls "left" is the half
@@ -359,7 +370,7 @@
 
 #define L_NAV LAYOUT(                                                         \
     &bt_hold BT_CLR_CMD 0, &kp LC(TAB), &kp DEL,  &kp C_MUTE,   &bt BT_NXT,        \
-    &trans,      &kp CMD(C),    ___,          &kp CMD(V),    &bt_hold BT_CLR_CMD 0, \
+    &kp CMD(C),  LINE_START,   LINE_END,     &kp CMD(V),    &bt_hold BT_CLR_CMD 0, \
     &kp ESC,     &kp LCTRL,    &kp LALT,     &kp C_VOL_UP, ___,               \
     &kp LEFT,    &kp DOWN,     &kp UP,       &kp RIGHT,     &kp CMD(EQUAL),     \
     ___,         ___,          ___,          &kp C_VOL_DN, ___,               \
