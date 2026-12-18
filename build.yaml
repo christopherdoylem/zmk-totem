@@ -19,13 +19,9 @@
 #
 ---
 include:
-  # TEMPORARY (2026-12-19): left half with USB logging instead of Studio, to
-  # watch the Mac/Linux mode add-on. Revert to studio-rpc-usb-uart afterwards.
   - board: xiao_ble//zmk
     shield: totem_left
-    snippet: zmk-usb-logging
-    cmake-args: -DCONFIG_ZMK_STUDIO=n -DCONFIG_ZMK_USB_LOGGING=y
-    artifact-name: totem_left_DEBUG_logging
+    snippet: studio-rpc-usb-uart
   - board: xiao_ble//zmk
     shield: totem_right
 # there is no settingsreset (needed) for the XIAO
